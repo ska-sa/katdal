@@ -1,11 +1,10 @@
 -c https://raw.githubusercontent.com/ska-sa/katsdpdockerbase/master/docker-base-build/base-requirements.txt
 
+botocore
 cffi==1.15.1                           # via cryptography
 coverage
 cryptography==38.0.3
-packaging
 pycparser==2.21                        # via cffi
-pyparsing                              # via packaging
 pytest
 pytest-cov
 pytest-mock==3.12.0
