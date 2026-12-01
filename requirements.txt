@@ -1,4 +1,4 @@
--c https://raw.githubusercontent.com/ska-sa/katsdpdockerbase/master/docker-base-build/base-requirements.txt
+-c https://raw.githubusercontent.com/ska-sa/katsdpdockerbase/install_pinned_ng/docker-base-build/base-requirements.txt
 
 botocore
 cityhash
