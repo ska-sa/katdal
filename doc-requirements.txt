@@ -1,24 +1,4 @@
-alabaster
-babel
-certifi
-chardet
-docutils
-idna
-imagesize
-jinja2
-markupsafe
-pygments
-pytz
-requests
-snowballstemmer
+-c https://raw.githubusercontent.com/ska-sa/katsdpdockerbase/install_pinned_ng/docker-base-build/base-requirements.txt
+
 sphinx
 sphinx-rtd-theme
-sphinxcontrib-applehelp
-sphinxcontrib-devhelp
-sphinxcontrib-htmlhelp
-sphinxcontrib-jsmath
-sphinxcontrib-qthelp
-sphinxcontrib-serializinghtml
-sphinxcontrib-websupport
-typing; python_version<'3'
-urllib3
