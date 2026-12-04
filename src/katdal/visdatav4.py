@@ -392,8 +392,12 @@ class VisibilityDataV4(DataSet):
             rx_serial = 0
             for rx_attr in rx_attr_options:
                 if rx_attr in attrs:
-                    rx_serial = attrs[rx_attr]
-                    break
+                    val = attrs[rx_attr]
+                    if isinstance(val, str) and ':' in val:
+                        val = val.split(':', 1)[1]
+                    if val != '':
+                        rx_serial = val
+                        break
             self.receivers[ant] = f'{band}.{rx_serial}'
             nd_sensor = f'{ant}_dig_{band}_band_noise_diode'
             if nd_sensor in self.sensor:

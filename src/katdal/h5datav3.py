@@ -480,8 +480,12 @@ class H5DataV3(DataSet):
             rx_serial = 0
             for rx_sensor in rx_sensor_options:
                 if rx_sensor in self.sensor:
-                    rx_serial = self.sensor[rx_sensor][0]
-                    break
+                    val = self.sensor[rx_sensor][0]
+                    if isinstance(val, str) and ':' in val:
+                        val = val.split(':', 1)[1]
+                    if val != '':
+                        rx_serial = val
+                        break
             if band:
                 self.receivers[ant] = f'{band}.{rx_serial}'
 
