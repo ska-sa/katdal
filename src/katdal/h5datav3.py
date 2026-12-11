@@ -471,12 +471,8 @@ class H5DataV3(DataSet):
             rx_serial = 0
             for rx_sensor in rx_sensor_options:
                 if rx_sensor in self.sensor:
-                    val = self.sensor[rx_sensor][0]
-                    if isinstance(val, str) and ':' in val:
-                        val = val.split(':', 1)[1]
-                    if val != '':
-                        rx_serial = val
-                        break
+                    rx_serial = self.sensor[rx_sensor][0]
+                    break
             if band:
                 self.receivers[ant] = f'{band}.{rx_serial}'
             nd_sensor = f'TelescopeState/{ant}_dig_{band}_band_noise_diode'
