@@ -67,6 +67,12 @@ SENSOR_ALIASES = {
     'nd_coupler': 'dig_noise_diode',
 }
 
+# Mapping from receiver band identity to SPFC SPF feed package index number
+MK_BAND_TO_SKA_MID_BAND = {
+    'l': 2,   # L-band -> SPF2
+    's': 3,   # S-band -> SPF3
+}
+
 
 def _calc_azel(cache, name, ant):
     """Calculate virtual (az, el) sensors from actual ones in sensor cache."""
@@ -181,6 +187,26 @@ def _normalise_cal_products(products, cal_streams):
                              f'stream{streams}, product type (one of {product_types}) '
                              'or <stream>.<product_type>')
     return normalised_cal_products, skip_missing_products
+
+
+def _rx_serial_number(attrs, ant: str, band: str) -> str:
+    """Extract receiver serial number for an antenna and band from telstate attributes."""
+    spf_index = MK_BAND_TO_SKA_MID_BAND.get(band, 'unknown')
+    rx_attr_options = (
+        f'{ant}_spfc_serialNumbers_{spf_index}',
+        f'{ant}_rsc_rx{band}_serial_number',
+    )
+    for rx_attr in rx_attr_options:
+        try:
+            val = attrs[rx_attr]
+        except KeyError:
+            pass
+        else:
+            if isinstance(val, str) and ':' in val:
+                val = val.split(':', 1)[1]
+            if val != '':
+                return str(val)
+    return '0'
 
 # -----------------------------------------------------------------------------
 # -- CLASS :  VisibilityDataV4
@@ -376,8 +402,7 @@ class VisibilityDataV4(DataSet):
         band = attrs['sub_band']
         # Populate antenna -> receiver mapping and figure out noise diode
         for ant in cam_ants:
-            # Try sanitised version of RX serial number first
-            rx_serial = attrs.get(f'{ant}_rsc_rx{band}_serial_number', 0)
+            rx_serial = _rx_serial_number(attrs, ant, band)
             self.receivers[ant] = f'{band}.{rx_serial}'
             nd_sensor = f'{ant}_dig_{band}_band_noise_diode'
             if nd_sensor in self.sensor:
