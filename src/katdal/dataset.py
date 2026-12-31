@@ -646,9 +646,12 @@ class DataSet:
                     or equivalent, optional
             Select range of times between given start and end times
         scans : int or string or sequence, optional
-            Select scans by index or state (or negate state by prepending '~')
+            Select scans matching any listed index or state, then exclude
+            states prefixed with '~'. If only exclusions are supplied,
+            start with all scans.
         compscans : int or string or sequence, optional
-            Select compscans by index or label (or negate label by prepending '~')
+            Select compscans by index or label, with the same exclusion
+            rules as for scans.
         targets : int or string or :class:`katpoint.Target` object or sequence,
                   optional
             Select targets by index or name or description or object
@@ -775,15 +778,20 @@ class DataSet:
             elif k in ('scans', 'compscans'):
                 scans = _selection_to_list(v)
                 scan_keep = np.zeros(len(self._time_keep), dtype=bool)
+                excluded = []
                 scan_sensor = self.sensor.get('Observation/scan_state' if k == 'scans' else 'Observation/label')
                 scan_index_sensor = self.sensor.get(f'Observation/{k[:-1]}_index')
                 for scan in scans:
                     if isinstance(scan, numbers.Integral):
                         scan_keep |= (scan_index_sensor == scan)
-                    elif scan[0] == '~':
-                        scan_keep |= ~(scan_sensor == scan[1:])
+                    elif scan.startswith('~'):
+                        excluded.append(scan[1:])
                     else:
                         scan_keep |= (scan_sensor == scan)
+                if excluded and len(excluded) == len(scans):
+                    scan_keep[:] = True
+                for name in excluded:
+                    scan_keep &= (scan_sensor != name)
                 self._time_keep &= scan_keep
             elif k == 'targets':
                 targets = v if is_iterable(v) else [v]
